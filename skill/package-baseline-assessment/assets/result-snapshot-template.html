@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Package Baseline 自評結果 · {{PACKAGE_NAME}}</title>
+<!--
+  這是「結果快照」模板，由 skill 跑完後填值產出。純展示、無外部依賴、無算分 JS。
+  填值方式：把所有 TOKEN（雙大括號包起來的）換成實際值。
+  - 重複區塊（每維度一列、每條 improvement）見下方註解標記，依資料筆數複製。
+  - 不需要的 improvement 區塊（自動 / 自填）若為空，刪掉整個 .imp-group。
+-->
+<style>
+  :root{
+    --bg:#ffffff; --panel:#ffffff; --panel-2:#f6f7f9; --line:#e7e9ee; --line-soft:#eef0f3;
+    --ink:#1a1d24; --ink-dim:#5b6472; --ink-faint:#9aa1ad;
+    --good:#1a9d6e; --good-bg:#e9f7f1;
+    --warn:#b9791a; --warn-bg:#fbf3e3;
+    --bad:#cf4a40; --bad-bg:#fbecea;
+    --probe:#3a6fd8; --probe-bg:#eaf0fc;
+    --mono:"SF Mono","JetBrains Mono","Fira Code",ui-monospace,Menlo,Consolas,monospace;
+    --sans:"Inter",-apple-system,"Segoe UI","Noto Sans TC",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.6;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:840px;margin:0 auto;padding:44px 24px 80px;}
+
+  header.top{margin-bottom:28px;}
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-faint);margin:0 0 8px;}
+  header.top h1{margin:0;font-size:27px;font-weight:680;letter-spacing:-.02em;}
+  .meta{margin-top:11px;font-size:13px;color:var(--ink-dim);display:flex;flex-wrap:wrap;gap:6px 16px;}
+  .meta b{color:var(--ink);font-weight:600;}
+  .stamp-line{margin-top:20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
+  .stamp{font-weight:650;padding:9px 18px;border-radius:999px;font-size:14.5px;letter-spacing:.01em;}
+  .stamp.pass{color:var(--good);background:var(--good-bg);}
+  .stamp.fail{color:var(--warn);background:var(--warn-bg);}
+  .stamp-line .total{font-size:14px;color:var(--ink-dim);}
+  .stamp-line .total b{color:var(--ink);font-size:24px;font-weight:680;}
+  .stamp-line .risk{font-family:var(--mono);font-size:12px;color:var(--ink-faint);}
+
+  h2.sec{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-faint);margin:34px 0 14px;font-weight:600;}
+
+  /* score table */
+  .scores{width:100%;border-collapse:collapse;}
+  .scores th,.scores td{text-align:left;padding:14px 12px;border-bottom:1px solid var(--line-soft);vertical-align:top;}
+  .scores thead th{font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-faint);font-weight:600;padding-bottom:9px;border-bottom:1px solid var(--line);}
+  .scores tbody tr:last-child td{border-bottom:none;}
+  .scores .dim{font-weight:600;white-space:nowrap;}
+  .scores .dim .k{font-family:var(--mono);font-size:11px;color:var(--probe);background:var(--probe-bg);border-radius:5px;padding:2px 6px;margin-right:8px;}
+  .scores .sc{font-family:var(--mono);font-weight:700;font-size:19px;text-align:center;width:56px;}
+  .scores .sc.good{color:var(--good);} .scores .sc.mid{color:var(--warn);} .scores .sc.low{color:var(--bad);} .scores .sc.na{color:var(--ink-faint);}
+  .scores .calc{font-family:var(--mono);font-size:11.5px;color:var(--ink-dim);}
+  .scores .evi{font-size:12.5px;color:var(--ink-dim);}
+  .scores .evi .unv{color:var(--bad);font-family:var(--mono);font-size:11px;background:var(--bad-bg);padding:1px 5px;border-radius:4px;}
+  .scores .cap{font-size:12.5px;}
+  .scores .cap.has{color:var(--probe);} .scores .cap.gap{color:var(--bad);font-weight:600;} .scores .cap.none{color:var(--ink-faint);}
+  .scores tr.irow td{background:var(--panel-2);}
+  .scores tr.irow .sc{color:var(--ink-dim);font-size:15px;}
+  .bonus-tag{display:inline-block;font-family:var(--mono);font-size:10px;color:var(--good);background:var(--good-bg);border-radius:4px;padding:1px 5px;margin-left:6px;}
+
+  /* improvements */
+  .imp-group{margin-bottom:18px;}
+  .imp-group .gh{font-size:13px;color:var(--ink-dim);margin-bottom:8px;}
+  .imp-group .gh b{color:var(--ink);font-weight:650;}
+  ol.imps{margin:0;padding:0;list-style:none;counter-reset:imp;border:1px solid var(--line);border-radius:12px;overflow:hidden;}
+  ol.imps li{position:relative;padding:13px 16px 13px 44px;border-top:1px solid var(--line-soft);counter-increment:imp;background:var(--panel);}
+  ol.imps li:first-child{border-top:none;}
+  ol.imps li::before{content:counter(imp);position:absolute;left:14px;top:14px;font-family:var(--mono);font-size:10px;font-weight:600;color:#fff;width:18px;height:18px;border-radius:5px;text-align:center;line-height:18px;background:var(--ink-faint);}
+  li.t-foundation::before{background:var(--bad);}
+  li.t-unlock::before{background:var(--probe);}
+  li.t-shortest_path::before{background:var(--warn);}
+  li.t-bonus::before{background:var(--good);}
+  li.t-owner_defined::before{background:var(--probe);content:"+";}
+  .imp-head{display:flex;gap:9px;align-items:baseline;flex-wrap:wrap;}
+  .imp-head .dimtag{font-family:var(--mono);font-size:10.5px;color:var(--ink-faint);}
+  .imp-head .wk{font-size:12.5px;color:var(--ink-dim);}
+  .imp-head .unl{font-family:var(--mono);font-size:11px;color:var(--good);font-weight:600;}
+  .imp-act{display:block;margin-top:3px;color:var(--ink);font-size:14px;}
+  .imp-note{display:block;margin-top:4px;color:var(--ink-faint);font-size:12px;border-left:2px solid var(--line);padding-left:9px;}
+  .imp-date{font-family:var(--mono);font-size:11px;color:var(--warn);background:var(--warn-bg);padding:1px 6px;border-radius:4px;}
+
+  .legend{margin-top:11px;font-size:11.5px;color:var(--ink-faint);display:flex;gap:18px;flex-wrap:wrap;}
+  .legend span{display:inline-flex;align-items:center;gap:6px;}
+  .dot{width:11px;height:11px;border-radius:3px;display:inline-block;}
+  .dot.f{background:var(--bad);} .dot.u{background:var(--probe);} .dot.s{background:var(--warn);} .dot.b{background:var(--good);}
+
+  footer.ft{margin-top:36px;padding-top:18px;border-top:1px solid var(--line);font-size:11.5px;color:var(--ink-faint);line-height:1.7;}
+  footer.ft b{color:var(--ink-dim);}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <p class="eyebrow">Release Maturity · Self-Assessment Result</p>
+    <h1>{{PACKAGE_NAME}}</h1>
+    <div class="meta">
+      <span><b>{{PRODUCT}}</b></span>
+      <span>owner&nbsp;{{OWNER}}</span>
+      <span>{{FREQUENCY}}</span>
+      <span>Critical&nbsp;{{CRITICAL}}</span>
+      <span>評估日&nbsp;{{DATE}}</span>
+    </div>
+    <div class="stamp-line">
+      <!-- stamp class: pass | fail -->
+      <span class="stamp {{STAMP_CLASS}}">{{STAMP_TEXT}}</span>
+      <span class="total">總分 <b>{{TOTAL}}</b> / 18</span>
+      <span class="risk">門檻 {{THRESHOLD}}　({{IMPACT_DISP}} × {{FREQUENCY}})</span>
+    </div>
+  </header>
+
+  <h2 class="sec">分數</h2>
+  <table class="scores">
+    <thead>
+      <tr><th>維度</th><th style="text-align:center">分數</th><th>怎麼算的</th><th>佐證</th><th>封頂 / weakness</th></tr>
+    </thead>
+    <tbody>
+      <!-- ROW: T -->
+      <tr>
+        <td class="dim"><span class="k">T</span>測試</td>
+        <td class="sc {{T_CLASS}}">{{T_SCORE}}</td>
+        <td class="calc">{{T_CALC}}</td>
+        <td class="evi">{{T_EVI}} {{T_UNVERIFIED}}</td>
+        <td class="cap {{T_CAP_CLASS}}">{{T_CAP}}</td>
+      </tr>
+      <!-- ROW: D -->
+      <tr>
+        <td class="dim"><span class="k">D</span>部署</td>
+        <td class="sc {{D_CLASS}}">{{D_SCORE}}{{D_BONUS}}</td>
+        <td class="calc">{{D_CALC}}</td>
+        <td class="evi">{{D_EVI}} {{D_UNVERIFIED}}</td>
+        <td class="cap {{D_CAP_CLASS}}">{{D_CAP}}</td>
+      </tr>
+      <!-- ROW: M -->
+      <tr>
+        <td class="dim"><span class="k">M</span>監控</td>
+        <td class="sc {{M_CLASS}}">{{M_SCORE}}</td>
+        <td class="calc">{{M_CALC}}</td>
+        <td class="evi">{{M_EVI}} {{M_UNVERIFIED}}</td>
+        <td class="cap {{M_CAP_CLASS}}">{{M_CAP}}</td>
+      </tr>
+      <!-- ROW: C -->
+      <tr>
+        <td class="dim"><span class="k">C</span>變更</td>
+        <td class="sc {{C_CLASS}}">{{C_SCORE}}{{C_BONUS}}</td>
+        <td class="calc">{{C_CALC}}</td>
+        <td class="evi">{{C_EVI}} {{C_UNVERIFIED}}</td>
+        <td class="cap {{C_CAP_CLASS}}">{{C_CAP}}</td>
+      </tr>
+      <!-- ROW: I (not scored) -->
+      <tr class="irow">
+        <td class="dim"><span class="k">I</span>影響</td>
+        <td class="sc">{{IMPACT_DISP}}</td>
+        <td class="calc">不計分 · 決定門檻</td>
+        <td class="evi" colspan="2">{{IMPACT_RATIONALE}}</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2 class="sec">Improvement 清單</h2>
+
+  <!-- GROUP 1: 規則觸發（自動）。若無，刪整個 .imp-group -->
+  <div class="imp-group">
+    <div class="gh">🔧 <b>規則觸發</b>（封頂 / 門檻自動點出，按優先級）</div>
+    <ol class="imps">
+      <!-- IMP_AUTO repeat: li class = t-foundation | t-unlock | t-shortest_path | t-bonus -->
+      <li class="{{IMP_TYPE_CLASS}}">
+        <div class="imp-head">
+          <span class="dimtag">{{IMP_DIM}}</span>
+          <span class="wk">{{IMP_WEAKNESS}}</span>
+          <span class="unl">→ {{IMP_UNLOCKS}}</span>
+        </div>
+        <span class="imp-act">{{IMP_ACTION}}</span>
+      </li>
+      <!-- /IMP_AUTO -->
+    </ol>
+    <div class="legend">
+      <span><i class="dot f"></i>地基（最優先）</span>
+      <span><i class="dot u"></i>解鎖基礎分</span>
+      <span><i class="dot s"></i>最短路徑（補分過門檻）</span>
+      <span><i class="dot b"></i>bonus（進階）</span>
+    </div>
+  </div>
+
+  <!-- GROUP 2: 本 package 自填（rp-specific）。若 owner 沒填，刪整個 .imp-group -->
+  <div class="imp-group">
+    <div class="gh">➕ <b>本 package 自填</b>（owner 知道、規則不知道的特有改善項 / 約束）</div>
+    <ol class="imps">
+      <!-- IMP_OWNER repeat -->
+      <li class="t-owner_defined">
+        <div class="imp-head">
+          <span class="dimtag">{{OWN_DIM}}</span>
+          <span class="imp-date">{{OWN_DATE}}</span>
+        </div>
+        <span class="imp-act">{{OWN_ACTION}}</span>
+        <span class="imp-note">{{OWN_NOTE}}</span>
+      </li>
+      <!-- /IMP_OWNER -->
+    </ol>
+  </div>
+
+  <footer class="ft">
+    封頂機制讓「在爛環境刷高分」不算數，分數看最弱的一環。及格門檻依「過去出多大事 × 發布多頻繁」動態縮放（最高 16 = 基礎全滿即可過，bonus 為超額）。<br>
+    {{DATE}} 自評結果；結構化資料見隨附 JSON。
+  </footer>
+</div>
+</body>
+</html>
