@@ -7,9 +7,14 @@
 ```
 .
 ├── README.md                          ← 你正在看的
-├── 交接prompt-package-baseline自評.md   ← 【最快上手】貼進新對話即可開跑
-├── skill/
-│   └── package-baseline-assessment/   ← Anthropic Skill（可打包成 .skill 安裝）
+├── 交接prompt-package-baseline自評.md   ← 貼進新對話即可開跑（免安裝）
+├── .claude-plugin/
+│   ├── marketplace.json               ← Claude Code marketplace 定義
+│   └── plugin.json                    ← plugin 定義（name / version / author）
+├── commands/
+│   └── package-baseline.md            ← /package-baseline 指令（明確入口）
+├── skills/
+│   └── package-baseline-assessment/   ← Anthropic Skill（自動觸發 + plugin 內含）
 │       ├── SKILL.md                   ← 引導式自評工作流
 │       ├── references/
 │       │   └── scoring-rubric.md      ← 完整評分規則（SSOT）
@@ -21,13 +26,28 @@
     └── SAMPLE-EQP-DATA-COLLECTOR-baseline.html ← 填好值的結果快照範例
 ```
 
+## 安裝（Claude Code plugin）
+
+這個 repo 本身就是一個 Claude Code **marketplace**。在 Claude Code 裡跑兩行即可裝起來：
+
+```
+/plugin marketplace add yschiang/package-self-assessment
+/plugin install package-baseline-assessment@package-self-assessment
+```
+
+裝好後有兩種觸發方式：
+- 直接打 **`/package-baseline`** 指令；或
+- 自然講「幫我評這個 package」「package baseline 自評」「上線成熟度」就會**自動觸發**。
+
+**更新**：之後我 push 新版到 GitHub，同事跑 `/plugin marketplace update package-self-assessment` 就拿到最新 rubric。版本號見 `plugin.json`。
+
 ## 三種用法（擇一）
 
 **A. 最快 —用交接 prompt（不需安裝）**
 開新對話，把 `交接prompt-...md` 裡「===」以下整段貼上，填上 package 名即可。Claude 會一問一答帶你跑完，產出 HTML 快照 + JSON + 表格行。完全自包含，不依賴其他檔。
 
-**B. 裝成 Skill（長期用、自動觸發）**
-把 `skill/package-baseline-assessment/` 用 skill-creator 的 `package_skill.py` 打包成 `.skill` 安裝。之後在對話講「幫我評這個 package」「package baseline 自評」就自動觸發。
+**B. 裝成 Plugin（長期用、自動觸發、可更新）**
+依上面「安裝」一節跑兩行 `/plugin …` 指令即可。之後打 `/package-baseline`，或在對話講「幫我評這個 package」「package baseline 自評」就自動觸發。
 
 **C. 純文件 —給人讀規則**
 `docs/Package-Baseline-自評指南-v3.4.md` 是完整評分基準，可直接發給 owner 自己讀著填。

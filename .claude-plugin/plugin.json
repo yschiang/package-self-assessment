@@ -1,0 +1,8 @@
+{
+  "name": "package-baseline-assessment",
+  "version": "0.1.0",
+  "description": "Guide a package owner through a Package Baseline self-assessment (上線成熟度自評) — scored report + machine-readable JSON + sheet-pasteable row. Internal self-improvement tool, not for ranking or performance review.",
+  "author": {
+    "name": "yschiang"
+  }
+}

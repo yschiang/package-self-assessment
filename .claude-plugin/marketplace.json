@@ -1,0 +1,17 @@
+{
+  "name": "package-self-assessment",
+  "owner": {
+    "name": "yschiang"
+  },
+  "metadata": {
+    "description": "Internal marketplace for package release-maturity self-assessment tooling (上線成熟度自評)."
+  },
+  "plugins": [
+    {
+      "name": "package-baseline-assessment",
+      "source": "./",
+      "description": "Guide a package owner through a Package Baseline self-assessment (上線成熟度自評) and produce a scored report, a machine-readable JSON block, and a sheet-pasteable table row. Self-improvement tool, not for ranking.",
+      "version": "0.1.0"
+    }
+  ]
+}
